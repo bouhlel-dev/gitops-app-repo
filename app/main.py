@@ -1,3 +1,6 @@
+# Defines the FastAPI application: HTTP endpoints, health probes,
+# Prometheus metrics and fault-injection behaviour.
+
 """HTTP surface: business endpoints, probes and the Prometheus scrape endpoint."""
 
 from __future__ import annotations
@@ -19,7 +22,7 @@ UNINSTRUMENTED_PATHS = frozenset({"/metrics"})
 # The bad-release demo (config-repo/scripts/demo-bad-release.sh) ships this as
 # 600.0 instead of 0.0. It is a code default, not a knob anyone is meant to
 # touch in a real deployment: no test measures time, no linter spots it and
-# Trivy has nothing to say about it, so CI publishes the regression happily and
+# Trivy has nothing to say about latency, so CI publishes the regression happily and
 # the only thing in the chain that stops it is the p95 the canary is measured
 # on. That is the claim the demo is making, so the switch lives in the app.
 EXTRA_LATENCY_MS = 0.0
@@ -31,6 +34,7 @@ def route_label(request: Request) -> str:
     Keeps label cardinality bounded, so a scan for `/{anything}` cannot flood
     the Prometheus TSDB.
     """
+
     route = request.scope.get("route")
     return getattr(route, "path", None) or "unmatched"
 
@@ -108,8 +112,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @app.get("/health")
     async def health(response: Response) -> dict:
         # Always 200 while the process is up. A probe that failed on the injected
-        # fault would pull the canary out of the Service endpoints and starve the
-        # canary analysis of the traffic that proves the version is bad.
+        # fault would pull the canary out of the Service endpoints and starve the analysis
+        # of exactly the traffic that proves the version is bad.
         response.headers["X-App-Version"] = settings.version
         return {"status": "ok", "version": settings.version, "pod": settings.pod_name}
 

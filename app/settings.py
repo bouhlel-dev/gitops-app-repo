@@ -1,3 +1,5 @@
+# Reads and validates the application configuration from environment variables.
+
 """Configuration, read once from the environment at process start.
 
 The cluster manifests in config-repo are the only place these values are set in
