@@ -1,3 +1,5 @@
+# Defines the Prometheus metrics exposed by the application.
+
 """Prometheus metrics for one process.
 
 Each app owns its CollectorRegistry: tests are isolated and counters are

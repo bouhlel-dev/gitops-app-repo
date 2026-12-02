@@ -1,3 +1,5 @@
+# Implements fault injection used to simulate a bad release.
+
 """Fault injection used to simulate a bad release.
 
 Pure functions taking an explicit `sample` so the tests are deterministic and
